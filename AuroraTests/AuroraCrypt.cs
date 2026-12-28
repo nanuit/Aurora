@@ -10,18 +10,21 @@ namespace AuroraUnitTests
             string originalString = "dummygummi20";
             string key = "myapp";
             string encoded = Encryption.Encrypt(originalString, key);
-            Console.WriteLine($"Original:{originalString} key:{key} Encoded String:{encoded}");
+            Assert.That(encoded, Is.Not.Empty.And.Not.Contains(originalString));
+            Assert.That(Encryption.Encrypt(originalString, key), Is.Not.EqualTo(encoded), "every encryption has to use a new salt");
 
-            string decoded = Encryption.Decrypt(encoded, key);
-            Console.WriteLine($"Encoded:{encoded} key:{key} Decoded String:{decoded}");
+            Assert.That(Encryption.Decrypt(encoded, key), Is.EqualTo(originalString));
         }
+        /// <summary>
+        /// Ensures that text encrypted by former versions stays readable. Key and text are dummy values.
+        /// </summary>
         [Test]
         public void TestDecrypt()
         {
-            string key= "B2C1323D-038B-4E8A-A142-BE8C20009A0D";
-            string encoded = "h6vzidqjL10nc0HnLFhlYxhbvnFLmG5rK4FrGm4MLe78T+YVoqQDYCYnRbxhI5/RH5TODbNSquF++s/ku/UdHg==";
-            string decoded = Encryption.Decrypt(encoded, key);
-            Console.WriteLine($"Encoded:{encoded} key:{key} Deccoded String:{decoded}");
+            string key = "AuroraUnitTestKey";
+            string encoded = "2wnnvSIubN5EzgH6avj5PKuhgQIYXLNwb86yhmbs5taqoHebSB4qYEm49syPcrJnA1zWHuhuvuuGzv3wUjwrVg==";
+
+            Assert.That(Encryption.Decrypt(encoded, key), Is.EqualTo("AuroraDummyText"));
         }
     }
 }

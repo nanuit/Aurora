@@ -1,64 +1,88 @@
-﻿using Aurora.IO.NamedPipe;
-using Aurora.IO;
-using System.Xml.Linq;
+﻿using System.Collections.Concurrent;
+using System.Diagnostics;
+using Aurora.IO.NamedPipe;
 
 namespace AuroraUnitTests;
 
 
 public class AuroraIoTest
 {
-    private const string pipeName = "Samadhi_Pipeline";
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    private string m_PipeName = string.Empty;
+    private BlockingCollection<string[]> m_Received = new();
+
+    [SetUp]
+    public void SetUp()
+    {
+        // unique per test, a started server can not be stopped and keeps its pipe until the process ends
+        m_PipeName = $"AuroraUnitTests_{Guid.NewGuid():N}";
+        m_Received = new BlockingCollection<string[]>();
+    }
 
     private void InitServer()
     {
-        Server<string[]> srv = new Server<string[]>(pipeName);
-        srv.Start();
-        srv.ClientMessageReceived += SrvOnClientMessageReceived;
+        BlockingCollection<string[]> received = m_Received;
+        Server<string[]> srv = new Server<string[]>(m_PipeName);
+        srv.ClientMessageReceived += message => received.Add(message);
+        Assert.That(srv.Start(), Is.True, "server has to start");
     }
 
+    /// <summary>
+    /// The client only waits 100 ms for the pipe, retry until the server is ready for the next connection
+    /// </summary>
     private void ClientSent(params string[] data)
     {
-        Client<string[]> clnt = new Client<string[]>(pipeName);
-        if (clnt.Start())
+        Stopwatch watch = Stopwatch.StartNew();
+        while (watch.Elapsed < Timeout)
         {
-            clnt.Send(data);
-            clnt.Stop();
+            Client<string[]> clnt = new Client<string[]>(m_PipeName);
+            if (clnt.Start())
+            {
+                clnt.Send(data);
+                clnt.Stop();
+                return;
+            }
         }
+        Assert.Fail("client could not connect to the server");
     }
+
+    private void AssertReceived(params string[] expected)
+    {
+        Assert.That(m_Received.TryTake(out string[]? message, Timeout), Is.True, "no message received");
+        Assert.That(message, Is.EqualTo(expected));
+    }
+
     [Test]
     public void TestClient()
     {
-        ClientSent(@"c:\log\Safe\Ba.Configß.log", @"c:\log\Safe\Ba.AdminBrokerä.log");
-        Thread.Sleep(3000);
-        ClientSent(@"c:\log\Safe\Ba.Config1.log", @"c:\log\Safe\Ba.AdminBroker1.log");
-    }
-    [Test]
-    public void TestAll()
-    {
-        InitServer();
-        TestClient();
-        Thread.Sleep(-1);
+        Client<string[]> clnt = new Client<string[]>(m_PipeName);
+        Assert.That(clnt.Start(), Is.False, "client must not connect without a server");
     }
 
     [Test]
     public void TestServer()
     {
         InitServer();
+        Assert.That(new Server<string[]>(m_PipeName).Start(), Is.False, "a second server must not start on the same pipe");
 
-        Thread.Sleep(-1);
+        ClientSent(@"c:\log\Safe\Ba.Config.log");
+        AssertReceived(@"c:\log\Safe\Ba.Config.log");
     }
 
-    private void SrvOnClientMessageReceived(string[] message)
-    {
-        foreach (var element in message)
-            Console.WriteLine(element);
-    }
     [Test]
-    public void TestDirectory()
+    public void TestAll()
     {
-        string directory = "c:\\temp\\dummy\\zut";
-        if (Aurora.IO.Directory.EnsureDirectory(directory))
-            Console.WriteLine($"directory {directory} created");
+        InitServer();
+
+        string[] first = { @"c:\log\Safe\Ba.Configß.log", @"c:\log\Safe\Ba.AdminBrokerä.log" };
+        ClientSent(first);
+        AssertReceived(first);
+
+        string[] second = { @"c:\log\Safe\Ba.Config1.log", @"c:\log\Safe\Ba.AdminBroker1.log" };
+        ClientSent(second);
+        AssertReceived(second);
+
+        Assert.That(m_Received, Is.Empty, "every message must be received only once");
     }
 }
-
