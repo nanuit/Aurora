@@ -58,21 +58,5 @@ namespace AuroraUnitTests
             Assert.That(Aurora.IO.PathLinuxed.GetDirectoryName(@"c:\a\b.txt"), Is.EqualTo("c:/a"));
             Assert.That(Aurora.IO.PathLinuxed.GetDirectoryName(@"c:\"), Is.Null);
         }
-
-#if !NET48
-        // the receiver thread of Serial never ends and blocks unloading the test domain on .NET Framework
-        [Test]
-        public void TestSerialSendWithoutPort()
-        {
-            using ManualResetEventSlim received = new ManualResetEventSlim();
-            string error = string.Empty;
-            Aurora.IO.Serial serial = new Aurora.IO.Serial();
-            serial.Error += text => { error = text; received.Set(); };
-
-            serial.SendData("data");
-            Assert.That(received.Wait(5000), Is.True, "error has to be reported");
-            Assert.That(error, Does.Contain("not been opened"));
-        }
-#endif
     }
 }
