@@ -1,7 +1,9 @@
 ﻿using System.Globalization;
 using System.Reflection;
+using System.Text;
 using Aurora.Misc;
 using Aurora.Misc.Application;
+using Aurora.Misc.String;
 using Microsoft.Win32;
 
 namespace AuroraUnitTests;
@@ -34,5 +36,17 @@ public class AuroraMisc
 
         Assert.That(assembly.GetCustomAssemblyLinkDateUtc(), Is.EqualTo(expectedUtc));
         Assert.That(assembly.GetCustomAssemblyLinkDateLocal(), Is.EqualTo(expectedUtc.ToLocalTime()));
+    }
+
+    [Test]
+    public void TestStringExtension()
+    {
+        byte[] byteArray = { 36, 37, 10, 45, 66, 13, 45, 67 };
+        const string expected = @"$%\x0A-B\x0D-C";
+        Assert.That(byteArray.StringFromByte(), Is.EqualTo(expected));
+        Assert.That(Encoding.UTF8.GetString(byteArray).StringFromByte(), Is.EqualTo(expected));
+
+        const string readable = @"\x3tReddref\x4";
+        Assert.That(readable.StringFromByte(), Is.EqualTo(readable), "readable text must stay unchanged");
     }
 }
