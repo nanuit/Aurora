@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0-windows;net48</TargetFrameworks>
+    <TargetFrameworks>net8.0-windows;net48;net9.0-windows;net10.0-windows</TargetFrameworks>
     <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
@@ -22,8 +23,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
-    <Reference Include="System.Net.Http" />
+  <ItemGroup>
+    <!-- not part of the implicit usings of wpf projects -->
+    <Using Include="System.IO" />
   </ItemGroup>
 	<ItemGroup>
 		<AssemblyAttribute Include="Aurora.Misc.Application.BuildDateAttribute">

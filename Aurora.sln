@@ -30,9 +30,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aurora.Math", "Aurora.Math\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aurora.SignalR", "Aurora.SignalR\Aurora.SignalR.csproj", "{9D8357B0-EE21-4FC8-9BD0-B4A094CE4575}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Aurora.Test", "Aurora.Test\Aurora.Test.csproj", "{531D057C-EF4B-4CE0-8CF2-145F05C9AC32}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aurora.Test", "Aurora.Test\Aurora.Test.csproj", "{531D057C-EF4B-4CE0-8CF2-145F05C9AC32}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Filetest", "Filetest\Filetest.csproj", "{B3BD416A-D0A8-4BEE-81E8-A18852B8A3B6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Filetest", "Filetest\Filetest.csproj", "{B3BD416A-D0A8-4BEE-81E8-A18852B8A3B6}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aurora.Forms", "Aurora.Forms\Aurora.Forms.csproj", "{D3F79B8E-612E-4DBB-90AE-6FD3AC3507D0}"
 EndProject

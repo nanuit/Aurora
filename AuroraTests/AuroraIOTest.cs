@@ -105,6 +105,29 @@ public class AuroraIoTest
         Assert.That(new Server<string[]>(m_PipeName).Stop(), Is.True);
     }
 
+    /// <summary>
+    /// Stop at different moments while the server starts to wait or to read, repeated to find lost cancellations
+    /// </summary>
+    [Test]
+    public void TestServerStopImmediately([Values] bool connectClient)
+    {
+        for (int i = 0; i < 300; i++)
+        {
+            Server<string[]> srv = new Server<string[]>(m_PipeName);
+            Assert.That(srv.Start(), Is.True, $"start {i}");
+            Client<string[]>? clnt = null;
+            if (connectClient)
+            {
+                clnt = new Client<string[]>(m_PipeName);
+                Assert.That(clnt.Start(), Is.True, $"connect {i}");
+            }
+            Thread.SpinWait(i * 20);
+            bool stopped = srv.Stop();
+            clnt?.Stop();
+            Assert.That(stopped, Is.True, $"stop {i}");
+        }
+    }
+
     [Test]
     public void TestServerStopWithConnectedClient()
     {
