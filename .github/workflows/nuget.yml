@@ -1,0 +1,80 @@
+name: NuGet
+
+# Every push to master or ci/** and every pull request builds, tests and packs.
+# Packages are only published if the workflow is started manually with "publish" checked,
+# versions that already exist on nuget.org are skipped.
+on:
+  push:
+    branches: [master, 'ci/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish new package versions to nuget.org
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Build
+        run: dotnet build Aurora.sln -c Release
+
+      - name: Test
+        run: dotnet test AuroraTests/AuroraUnitTests.csproj -c Release --no-build --blame-hang-timeout 2m --blame-hang-dump-type none
+
+      - name: Collect packages
+        run: |
+          New-Item -ItemType Directory artifacts/nuget | Out-Null
+          Copy-Item Aurora.*/bin/Release/*.nupkg artifacts/nuget
+          Get-ChildItem artifacts/nuget | ForEach-Object Name
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/nuget/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # needed for trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      # exchanges the GitHub token for a temporary key, requires a trusted publishing policy on nuget.org
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: nanuit
+
+      - name: Publish
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
