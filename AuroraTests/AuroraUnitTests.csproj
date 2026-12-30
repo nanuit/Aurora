@@ -36,8 +36,16 @@
     <ProjectReference Include="..\Aurora.Configs\Aurora.Configs.csproj" />
     <ProjectReference Include="..\Aurora.Crypt\Aurora.Crypt.csproj" />
     <ProjectReference Include="..\Aurora.IO\Aurora.IO.csproj" />
+    <ProjectReference Include="..\Aurora.Math\Aurora.Math.csproj" />
     <ProjectReference Include="..\Aurora.Misc\Aurora.Misc.csproj" />
     <ProjectReference Include="..\Aurora.Wpf\Aurora.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net8.0-windows'">
+    <ProjectReference Include="..\Aurora.Forms\Aurora.Forms.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <ProjectReference Include="..\Aurora.SignalR\Aurora.SignalR.csproj" />
   </ItemGroup>
 
 </Project>
