@@ -42,6 +42,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AuroraUnitTests", "AuroraTe
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aurora.Wpf", "Aurora.Wpf\Aurora.Wpf.csproj", "{19414814-34F0-45F3-A784-50A2ED235406}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Aurora.Avalonia", "Aurora.Avalonia\Aurora.Avalonia.csproj", "{6C2B7E51-93D4-4A0F-8E17-5D0B4F3A9C26}"
+EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Serialtest", "Serialtest\Serialtest.csproj", "{2F07CCA3-7FC2-46A4-89B5-1A8E12149C86}"
 EndProject
 Global
@@ -98,6 +100,10 @@ Global
 		{19414814-34F0-45F3-A784-50A2ED235406}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{19414814-34F0-45F3-A784-50A2ED235406}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{19414814-34F0-45F3-A784-50A2ED235406}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C2B7E51-93D4-4A0F-8E17-5D0B4F3A9C26}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C2B7E51-93D4-4A0F-8E17-5D0B4F3A9C26}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C2B7E51-93D4-4A0F-8E17-5D0B4F3A9C26}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C2B7E51-93D4-4A0F-8E17-5D0B4F3A9C26}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2F07CCA3-7FC2-46A4-89B5-1A8E12149C86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2F07CCA3-7FC2-46A4-89B5-1A8E12149C86}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2F07CCA3-7FC2-46A4-89B5-1A8E12149C86}.Release|Any CPU.ActiveCfg = Release|Any CPU
